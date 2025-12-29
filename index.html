@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Everything</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --glass: rgba(255, 255, 255, 0.90);
+            --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: #ff9a9e;
+            background-image: linear-gradient(to top, #fad0c4 0%, #ffd1ff 100%);
+            font-family: 'Nunito', sans-serif;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* زر اللغة في أعلى اليسار */
+        .lang-btn-fixed {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(5px);
+            border: 2px solid white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: #d63384;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        .lang-btn-fixed:hover {
+            background: white;
+            transform: scale(1.05);
+        }
+
+        /* تساقط الورود */
+        .petal {
+            position: absolute;
+            top: -10%;
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Rose_petal_01.svg/1200px-Rose_petal_01.svg.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.6;
+            z-index: 1;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* الكارد الرئيسي */
+        .glass-card {
+            position: relative;
+            z-index: 10;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            padding: 40px 30px;
+            width: 85%;
+            max-width: 550px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            color: #d63384;
+            font-size: 3.5rem;
+            margin: 0 0 20px 0;
+            text-align: center;
+            text-shadow: 2px 2px 2px rgba(255, 182, 193, 0.5);
+        }
+
+        .message-content {
+            text-align: left;
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 15px;
+            margin-bottom: 20px;
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: #555;
+            background: rgba(255,255,255,0.5);
+            padding: 15px;
+            border-radius: 15px;
+        }
+        
+        .message-content::-webkit-scrollbar { width: 6px; }
+        .message-content::-webkit-scrollbar-thumb { background: #ffb6c1; border-radius: 10px; }
+
+        .highlight {
+            color: #d63384;
+            font-weight: bold;
+        }
+
+        /* حاوية القلب في اليمين */
+        .heart-wrapper {
+            display: flex;
+            justify-content: flex-end; /* وضع القلب في اليمين */
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .heart-container {
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .heart-container:hover { transform: scale(1.1); }
+        
+        .big-heart {
+            font-size: 70px;
+            color: #ff0040;
+            filter: drop-shadow(0 5px 10px rgba(255, 0, 64, 0.3));
+            animation: heartbeat 1.5s infinite;
+        }
+
+        .click-hint {
+            font-size: 0.8rem;
+            color: #d63384;
+            display: block;
+            margin-top: -5px;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.25); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+
+        /* معرض الصور (Modal) */
+        .gallery-modal {
+            display: none; 
+            position: fixed; 
+            z-index: 200; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.95); 
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .modal-content {
+            max-width: 95%;
+            max-height: 70vh;
+            border-radius: 10px;
+            box-shadow: 0 0 25px rgba(255,255,255,0.2);
+            object-fit: contain;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            margin: 0 15px;
+            transition: 0.3s;
+        }
+        .nav-btn:hover { background: #ff4d6d; border-color: #ff4d6d; }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 201;
+        }
+
+        .counter {
+            color: #ccc;
+            margin-top: 15px;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 500px) {
+            h1 { font-size: 2.8rem; }
+            .glass-card { padding: 30px 20px; width: 90%; }
+            .lang-btn-fixed { font-size: 0.8rem; padding: 6px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="lang-btn-fixed" onclick="toggleLanguage()">🇷🇺 Russian</button>
+
+    <div id="petals-container"></div>
+
+    <div class="glass-card">
+        <h1 id="title">My Future Wife</h1>
+        
+        <div class="message-content" id="text-area">
+            </div>
+
+        <div class="heart-wrapper">
+            <div class="heart-container" onclick="openGallery()">
+                <div class="big-heart">❤️</div>
+                <span class="click-hint" id="hint-text">Our Memories</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="myModal" class="gallery-modal">
+        <span class="close-btn" onclick="closeGallery()">&times;</span>
+        
+        <img class="modal-content" id="current-img" src="" alt="Memory">
+        
+        <div class="controls">
+            <button class="nav-btn" onclick="changeSlide(-1)">❮</button>
+            <button class="nav-btn" onclick="changeSlide(1)">❯</button>
+        </div>
+        <div class="counter" id="img-counter">1 / 50</div>
+    </div>
+
+    <script>
+        // 1. إنشاء الزهور
+        const petalsContainer = document.getElementById('petals-container');
+        for (let i = 0; i < 25; i++) {
+            let petal = document.createElement('div');
+            petal.classList.add('petal');
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.animationDuration = Math.random() * 5 + 5 + 's';
+            petal.style.animationDelay = Math.random() * 5 + 's';
+            petal.style.width = Math.random() * 30 + 15 + 'px';
+            petal.style.height = petal.style.width;
+            petalsContainer.appendChild(petal);
+        }
+
+        // 2. المحتوى النصي
+        const content = {
+            en: {
+                title: "My Future Wife",
+                hint: "Open Gallery",
+                btn: "🇷🇺 Russian",
+                text: `My Dearest Love,<br><br>
+                I am writing this from the bottom of my heart. I know I have messed up, and seeing you upset because of me is the hardest thing I have to deal with. <b>I am so incredibly sorry.</b><br><br>
+                I want to remind you of my promise to you: You are my future. When I dream, I dream of us. I dream of the day I see you in a white dress, walking towards me to become my wife. I dream of the home we will build and the children we will raise together.<br><br>
+                You are the most beautiful person I know, inside and out. Please don't let this moment define us. We are stronger than this. I love you more than words can say, and I will spend my life proving that to you.<br><br>
+                <b>Click the heart below</b>. I have put 50 photos of our memories to remind you how amazing we are together.`
+            },
+            ru: {
+                title: "Моя будущая жена",
+                hint: "Открыть галерею",
+                btn: "🇬🇧 English",
+                text: `Моя дорогая любовь,<br><br>
+                Я пишу это от всего сердца. Я знаю, что ошибся, и видеть тебя расстроенной из-за меня — это самое тяжелое испытание. <b>Мне невероятно жаль.</b><br><br>
+                Я хочу напомнить тебе о моем обещании: Ты — мое будущее. Когда я мечтаю, я мечтаю о нас. Я мечтаю о том дне, когда увижу тебя в белом платье, идущую ко мне, чтобы стать моей женой. Я мечтаю о доме, который мы построим, и о детях, которых мы воспитаем вместе.<br><br>
+                Ты самый прекрасный человек, которого я знаю, как внешне, так и внутренне. Пожалуйста, не позволяй этому моменту определять нас. Мы сильнее этого. Я люблю тебя больше, чем могут выразить слова, и я проведу всю свою жизнь, доказывая тебе это.<br><br>
+                <b>Нажми на сердце внизу</b>. Я собрал 50 фотографий наших воспоминаний, чтобы напомнить тебе, как мы прекрасны вместе.`
+            }
+        };
+
+        // 3. تهيئة النصوص
+        let currentLang = 'en';
+        function initText() {
+            document.getElementById('text-area').innerHTML = content.en.text;
+        }
+        initText();
+
+        function toggleLanguage() {
+            const title = document.getElementById('title');
+            const text = document.getElementById('text-area');
+            const hint = document.getElementById('hint-text');
+            const btn = document.querySelector('.lang-btn-fixed');
+
+            if (currentLang === 'en') {
+                title.textContent = content.ru.title;
+                text.innerHTML = content.ru.text;
+                hint.textContent = content.ru.hint;
+                btn.textContent = content.ru.btn;
+                currentLang = 'ru';
+            } else {
+                title.textContent = content.en.title;
+                text.innerHTML = content.en.text;
+                hint.textContent = content.en.hint;
+                btn.textContent = content.en.btn;
+                currentLang = 'en';
+            }
+        }
+
+        // 4. التحكم في المعرض (50 صورة)
+        let currentIndex = 1;
+        const totalImages = 50; // تم التعديل لـ 50 صورة
+        const modal = document.getElementById('myModal');
+        const modalImg = document.getElementById('current-img');
+        const counter = document.getElementById('img-counter');
+
+        function openGallery() {
+            modal.style.display = "flex";
+            showImage(currentIndex);
+        }
+
+        function closeGallery() {
+            modal.style.display = "none";
+        }
+
+        function changeSlide(n) {
+            currentIndex += n;
+            if (currentIndex > totalImages) currentIndex = 1;
+            if (currentIndex < 1) currentIndex = totalImages;
+            showImage(currentIndex);
+        }
+
+        function showImage(index) {
+            modalImg.src = `pic${index}.jpg`;
+            counter.textContent = `${index} / ${totalImages}`;
+            
+            modalImg.onerror = function() {
+                this.alt = "Please make sure image pic" + index + ".jpg exists";
+            }
+        }
+    </script>
+</body>
+</html>
